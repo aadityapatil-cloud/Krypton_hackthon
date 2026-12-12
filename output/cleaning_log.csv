@@ -1,0 +1,5 @@
+Action,Affected_Records,Reason
+Initial Dataset,4434,Original records before cleaning
+Remove Empty Rows,0,Completely empty records
+Whitespace Normalization,10658,Removed leading and trailing spaces from text fields
+Parse Token and Label Lists,0,Records with invalid or missing list structure identified

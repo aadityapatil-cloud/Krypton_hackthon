@@ -1,0 +1,17 @@
+Column,Data_Type,Non_Null_Count,Missing_Count,Unique_Count
+document,object,4434,0,4434
+text,object,4434,0,4434
+tokens,object,4434,0,4434
+trailing_whitespace,object,4434,0,388
+labels,object,4434,0,4429
+prompt,object,4434,0,4434
+prompt_id,int64,4434,0,8
+name,object,4434,0,4041
+email,object,4434,0,4432
+phone,object,4434,0,4434
+job,object,4434,0,117
+address,object,4434,0,3305
+username,object,1322,3112,1307
+url,object,1322,3112,1322
+hobby,object,4434,0,137
+len,int64,4434,0,388
