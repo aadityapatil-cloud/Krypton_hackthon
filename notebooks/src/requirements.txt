@@ -1,0 +1,7 @@
+# Install PyTorch FIRST with CUDA (see README step 0), then:
+transformers>=4.41
+seqeval>=1.2.2
+accelerate>=0.26
+pandas
+numpy
+scikit-learn      # only needed by make_splits.py
