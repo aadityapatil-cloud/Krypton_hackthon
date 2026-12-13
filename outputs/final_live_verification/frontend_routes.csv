@@ -1,0 +1,21 @@
+route,name,http_status,expected_status,latency_ms,response_bytes,status,notes_and_root_cause
+/,Homepage,200,200,146.3,32951,PASS,Serves landing page and 3D pipeline UI; footer has placeholder text [Team Name] / [College] / [Members].
+/chat,Chat,200,200,127.01,22717,PASS,Chat & file upload page renders; uploads multipart form to /api/scan.
+/documents,Documents,200,200,139.82,19895,PASS,Document risk scores and Monitor.js dashboard render; fetches /documents/insights and /api/documents/[id].
+/overview,Overview,200,200,109.81,18944,PASS,Dashboard renders; fetches /api/overview.
+/sources,Sources,200,200,1011.82,18907,PASS,Sources & redaction policy UI renders; not linked in app/components/Navbar.js.
+/compliance,Compliance,200,200,104.06,18959,PASS,Compliance obligations and DSAR lookup/erase page renders.
+/history,History,200,200,89.3,18918,PASS,Audit timeline renders; CSV export uses local /api/report rather than FastAPI /api/export.
+/judges-demo,Judges Demo,200,200,158.37,37978,PASS,Judges walkthrough page renders cleanly.
+/about,About,200,200,156.02,28978,PASS,About page renders; contains [Team Name] / [College] / [Members] placeholder text.
+/login,Login,200,200,98.36,20358,PASS,Demo login page renders cleanly.
+/settings,Settings,404,200,610.76,20135,FAIL,"File missing: frontend/Krpton/app/settings/page.js does not exist. Actual error: HTTP 404 Not Found. Root cause: settings API (/api/settings) exists and is wired into /sources, but no dedicated /settings route was created. Fix: add app/settings/page.js or link Settings to /sources in Navbar.js. Blocks hackathon demo: No (workaround via /sources)."
+/api/overview,Frontend Overview API,200,200,22.82,,PASS,Reads local frontend/Krpton/data/db.json and returns totals/byType/byRisk/activity.
+/documents/insights,Frontend Document Insights API,200,200,36.97,,PASS,Reads local db.json and returns document risk summaries.
+/api/settings,Frontend Settings API,200,200,257.79,,PASS,Reads/updates local db.json settings.mode and source stats.
+/api/compliance,Frontend Compliance API,200,200,27.66,,PASS,Reads local db.json and verifies hash chain.
+/api/history,Frontend History API,200,200,26.28,,PASS,Returns hash-chained audit events from local db.json.
+/api/export (GET),Frontend Export History API,200,200,132.74,,PASS,Returns exports list from local db.json (not synced with FastAPI /api/export/history).
+/api/extract (POST),Frontend Extract Proxy -> FastAPI,200,200,36.78-374.39,,PASS,Proxied TXT/CSV/JSON/DOCX/PDF cleanly to http://127.0.0.1:8000/api/extract.
+/api/scan (POST),Frontend Scan + Backend Proxy,200,200,65.13-584.52,,PASS,Proxied text to http://127.0.0.1:8000/api/detect; silently swallows backend errors (catch { return []; } in lib/pipeline.js).
+/api/export (POST),Frontend Export Proxy -> FastAPI,200,200,54.86-298.09,,PASS,Proxied all 6 formats (txt/pdf/docx/json/csv/xml) to http://127.0.0.1:8000/api/export.

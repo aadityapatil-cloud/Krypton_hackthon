@@ -1,0 +1,20 @@
+endpoint,method,http_status,expected_status,latency_ms,status,response_summary,failure_details_if_any
+/api/health,GET,200,200,41.69,PASS,"status=ok; models_ready={regex:true, crf:true, spacy:true, gliner:true, distilbert:false}; metrics_available=true",
+/api/detect?model=crf,POST,200,200,14.95,PASS,"first_ms=24.74, warm_ms=14.95, count=6, valid offsets, calibrated scores (0.9027-0.998)",
+/api/detect?model=distilbert,POST,503,503,15.81,NOT_READY,"first_ms=18228.29, warm_ms=15.81, count=0; 503 NOT_READY","Endpoint: POST /api/detect (model=distilbert) / backend/src/distilbert_detector.py. Actual error: 503 RuntimeError 'NOT_READY: DistilBERT checkpoint predicts only O labels (insufficiently trained: 1 epoch on 200 docs)'. Root cause: checkpoint trained 1 epoch on 200 docs collapsed to all-O. Fix: fine-tune DistilBERT on full train split for >=3 epochs with class weighting/full dataset. Blocks demo: No (excluded from hybrid)."
+/api/detect?model=gliner,POST,200,200,813.78,PASS,"first_ms=22680.34, warm_ms=813.78, count=6, valid offsets, scores (0.6123-0.9999)","Note: first-call cold load (22.68s on live server; 80.08s in clean process) is slow; warm inference 800.79ms."
+/api/detect?model=spacy,POST,200,200,30.61,PASS,"first_ms=2617.69, warm_ms=30.61, count=7, valid offsets, score=None","Note: mislabeled 12-digit ID '2345 6789 0123' as PHONE_NUM."
+/api/detect?model=regex,POST,200,200,14.06,PASS,"first_ms=11.16, warm_ms=14.06, count=6, valid offsets, score=None","Note: missed NAME_STUDENT ('Aarav Mehta') and mislabeled '2345 6789 0123' as PHONE_NUM."
+/api/detect?model=hybrid,POST,200,200,16.79,PASS,"model='CRF', detectors_used=['CRF'], count=7, inference_ms=4.56","Warning: reports model='CRF' even though Regex fallback ran internally; mislabeled '2345 6789 0123' as PHONE_NUM."
+/api/redact?mode=placeholder,POST,200,200,20.77,PASS,"mode=placeholder, count=7, raw PII removed; uses [NAME_STUDENT]/[PHONE_NUM]/[STREET_ADDRESS]/[URL_PERSONAL]",
+/api/redact?mode=mask,POST,200,200,16.89,PASS,"mode=mask, count=7, raw PII masked with asterisks",
+/api/redact?mode=remove,POST,200,200,17.63,PASS,"mode=remove, count=7, raw PII removed cleanly",
+/api/compare,POST,200,200,962.6,PARTIAL,"detectors_used=['Regex','CRF','spaCy','GLiNER'], Hybrid=0.27ms(7), distilbert=FAILED","Endpoint: POST /api/compare. Actual error: distilbert status=FAILED (NOT_READY). Root cause: DistilBERT checkpoint insufficiently trained. Fix: retrain DistilBERT or omit from default compare list. Blocks demo: No."
+/api/export/history (before),GET,200,200,46.47,PASS,"count=8 existing records returned",
+/api/export?format=txt,POST,200,200,122.77,PASS,"153 bytes, filename=live_audit_be_redacted.txt, remaining=0, raw PII absent",
+/api/export?format=pdf,POST,200,200,467.19,PASS,"1510 bytes, filename=live_audit_be_redacted.pdf, remaining=0, raw PII absent",
+/api/export?format=docx,POST,200,200,34.56,PASS,"1185 bytes, filename=live_audit_be_redacted.docx, remaining=0, raw PII absent",
+/api/export?format=json,POST,200,200,37.48,PASS,"367 bytes, filename=live_audit_be_redacted.json, remaining=0, raw PII absent",
+/api/export?format=csv,POST,200,200,27.5,PASS,"182 bytes, filename=live_audit_be_redacted.csv, remaining=0, raw PII absent",
+/api/export?format=xml,POST,200,200,27.78,PASS,"516 bytes, filename=live_audit_be_redacted.xml, remaining=0, raw PII absent",
+/api/export/history (after),GET,200,200,11.97,PASS,"count increased from 8 to 14 after 6 direct backend exports (then to 20 after 6 frontend proxy exports)",

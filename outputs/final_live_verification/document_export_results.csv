@@ -1,0 +1,17 @@
+test_name,file_or_format,http_status,latency_ms,findings_or_bytes,remaining_reported,secrets_fully_redacted,status,failure_and_root_cause
+Upload+Scan (TXT),synthetic.txt,200,68.57,7 findings (score 100 CRITICAL),0,true,PASS,Clean UTF-8 extraction and all 7 secrets redacted (Aadhaar labeled [PHONE]).
+Upload+Scan (CSV),synthetic.csv,200,72.33,7 findings (score 100 CRITICAL),0,false,FAIL,"File: frontend/Krpton/lib/detect.js & backend/api.py. Actual error: CSV header line replaced with [URL] and personal URL 'https://priyanair.dev' leaked unredacted in output while remaining=0. Root cause: CRF mislabeled comma-separated header 'name,email,...,url,aadhaar' as URL_PERSONAL; detect.js csvCells placed AADHAAR on col 7 and comma-greedy Regex URL match overlapped AADHAAR and was dropped. Fix: skip CSV header row in modelFindings/detect or add URL column rule in CSV_COLUMNS and stop URL regex at commas in CSV. Blocks demo: Yes for CSV with URL columns."
+Upload+Scan (JSON),synthetic.json,200,65.13,6 findings (score 50 HIGH),0,false,FAIL,"File: backend/src/crf_detector.py & backend/src/regex_detector.py & frontend/Krpton/lib/detect.js. Actual error: '\"name\": \"Priya Nair\"' leaked 'Priya Nair' unredacted with remaining=0, and Aadhaar was labeled [PHONE]. Root cause: CRF essay tokenization fails on JSON quotes/colons and _NAME_CUE_RE does not allow quotes/colon spacing ('\"name\": \"Priya Nair\"'). Fix: add JSON key-value name rule or strip JSON delimiters before context cue matching. Blocks demo: Yes for JSON payloads containing person names."
+Upload+Scan (DOCX),synthetic.docx,200,79.0,7 findings (score 100 CRITICAL),0,true,PASS,Extracted clean text via mammoth without ZIP/XML artifacts and redacted all 7 secrets.
+Upload+Scan (PDF),synthetic.pdf,200,584.52,7 findings (score 100 CRITICAL),0,true,PASS,Extracted clean text via pdf-parse without PDF operators and redacted all 7 secrets.
+Extract Proxy (TXT),synthetic.txt,200,374.39,179 chars,,true,PASS,Frontend /api/extract proxied cleanly to FastAPI /api/extract.
+Extract Proxy (CSV),synthetic.csv,200,40.67,164 chars,,true,PASS,Frontend /api/extract proxied cleanly to FastAPI /api/extract.
+Extract Proxy (JSON),synthetic.json,200,43.36,193 chars,,true,PASS,Frontend /api/extract proxied cleanly to FastAPI /api/extract.
+Extract Proxy (DOCX),synthetic.docx,200,36.78,179 chars,,true,PASS,Frontend /api/extract proxied cleanly to FastAPI /api/extract.
+Extract Proxy (PDF),synthetic.pdf,200,301.33,179 chars,,true,PASS,Frontend /api/extract proxied cleanly via FastAPI pypdf (live PID 6364 runs on Python with pypdf).
+Export Proxy (TXT),txt,200,56.37,128 bytes,0,true,PASS,Downloaded synthetic_redacted.txt; zero PII leaked.
+Export Proxy (PDF),pdf,200,298.09,1485 bytes,0,true,PASS,Downloaded valid %PDF-1.3 file synthetic_redacted.pdf; zero PII leaked.
+Export Proxy (DOCX),docx,200,56.53,1161 bytes,0,true,PASS,Downloaded valid OOXML ZIP synthetic_redacted.docx; zero PII leaked.
+Export Proxy (JSON),json,200,54.86,384 bytes,0,true,PASS,Downloaded valid JSON synthetic_redacted.json; zero PII leaked.
+Export Proxy (CSV),csv,200,61.43,157 bytes,0,true,PASS,Downloaded valid CSV synthetic_redacted.csv; zero PII leaked.
+Export Proxy (XML),xml,200,57.7,487 bytes,0,true,PASS,Downloaded valid XML synthetic_redacted.xml; zero PII leaked.
