@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PII Redaction Agent – Model Performance Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">PII</div>
+          <div>
+            <h1>PII Redaction Agent – Model Performance Dashboard</h1>
+            <p class="subtitle">
+              Benchmark Evaluation on <strong>666 Held-Out Test Documents</strong> &middot; Exact Character-Span Matching
+            </p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <nav class="tab-nav" aria-label="Dashboard sections">
+            <button class="tab-btn active" data-tab="dashboard" id="tab-dashboard">Benchmark Dashboard</button>
+            <button class="tab-btn" data-tab="playground" id="tab-playground">Live Redaction Playground</button>
+          </nav>
+          <span class="eval-pill" id="health-pill">Loading status...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: MODEL PERFORMANCE DASHBOARD -->
+      <section id="view-dashboard" class="tab-view active">
+        <!-- Executive Summary / Best Model Banner -->
+        <section class="hero-banner" aria-label="Evaluation summary">
+          <div class="hero-copy">
+            <span class="winner-badge">BEST PERFORMING MODEL: CRF</span>
+            <h2>CRF Leads All Models Across Micro F1, Macro F1, Precision &amp; Recall</h2>
+            <p>
+              Evaluated on <strong>666 held-out test documents</strong> across six PII entity categories
+              (<code>NAME_STUDENT</code>, <code>EMAIL</code>, <code>PHONE_NUM</code>, <code>STREET_ADDRESS</code>,
+              <code>URL_PERSONAL</code>, <code>USERNAME</code>).
+              <strong>DistilBERT</strong> is marked <span class="status-pill status-not-ready">NOT_READY</span> and excluded from active detection.
+            </p>
+          </div>
+          <div class="kpi-grid" id="kpi-grid">
+            <div class="kpi-card kpi-highlight">
+              <div class="kpi-label">Best Model</div>
+              <div class="kpi-value" id="kpi-best-model">—</div>
+              <div class="kpi-sub">666 held-out test docs</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Micro F1</div>
+              <div class="kpi-value" id="kpi-micro-f1">—</div>
+              <div class="kpi-sub">Span-level Micro F1</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Macro F1</div>
+              <div class="kpi-value" id="kpi-macro-f1">—</div>
+              <div class="kpi-sub">Mean across 6 PII types</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Precision</div>
+              <div class="kpi-value" id="kpi-precision">—</div>
+              <div class="kpi-sub">Low false-positive rate</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Recall</div>
+              <div class="kpi-value" id="kpi-recall">—</div>
+              <div class="kpi-sub">High PII capture rate</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DistilBERT NOT_READY Notice -->
+        <div class="notice-banner" id="not-ready-notice" role="status" hidden>
+          <span class="status-pill status-not-ready">NOT_READY</span>
+          <span id="not-ready-text"></span>
+        </div>
+
+        <!-- 5 Required Visualizations -->
+        <section class="charts-grid" aria-label="Benchmark visualizations">
+          <!-- Chart 1: Model-wise Micro F1 -->
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <span class="chart-num">Chart 1</span>
+                <h3>Model-wise Micro F1 Comparison</h3>
+              </div>
+              <span class="badge-crf">CRF: 96.90%</span>
+            </div>
+            <div class="chart-body" id="chart-micro-f1"></div>
+            <p class="chart-caption" id="caption-micro-f1">
+              Compares overall span-level Micro F1 across active detectors on 666 held-out test documents.
+              CRF achieves the highest Micro F1 (96.90%), narrowly outperforming Hybrid (96.78%) and significantly exceeding spaCy (90.00%), GLiNER (68.18%), and Regex (56.28%). DistilBERT is NOT_READY and excluded from active scoring.
+            </p>
+          </article>
+
+          <!-- Chart 2: Precision vs Recall -->
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <span class="chart-num">Chart 2</span>
+                <h3>Precision vs Recall Comparison</h3>
+              </div>
+              <span class="badge-subtle">666 Test Docs</span>
+            </div>
+            <div class="chart-body" id="chart-precision-recall"></div>
+            <p class="chart-caption" id="caption-precision-recall">
+              Contrasts Precision and Recall for each active model. CRF balances both metrics best (97.50% Precision, 96.32% Recall). Regex maintains high Precision (92.76%) but low Recall (40.40%) because rules cannot capture unstructured names or varied addresses.
+            </p>
+          </article>
+
+          <!-- Chart 3: CRF Entity-wise F1 -->
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <span class="chart-num">Chart 3</span>
+                <h3>CRF Entity-wise F1 Score (All 6 PII Categories)</h3>
+              </div>
+              <span class="badge-crf">Best Model Breakdown</span>
+            </div>
+            <div class="chart-body" id="chart-crf-entities"></div>
+            <p class="chart-caption" id="caption-crf-entities">
+              Shows CRF F1 scores across all six PII categories on the 666-document test split. Every category exceeds 96.00% F1, led by EMAIL (98.45%), URL_PERSONAL (97.46%), and PHONE_NUM (97.13%), demonstrating consistent entity-level reliability.
+            </p>
+          </article>
+
+          <!-- Chart 4: Model Inference Time vs Loading Time -->
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <span class="chart-num">Chart 4</span>
+                <h3>Model Inference Time &amp; Loading Time Comparison</h3>
+              </div>
+              <div class="scale-toggle" role="group" aria-label="Time scale">
+                <button class="scale-btn active" data-scale="log" id="btn-scale-log">Log Scale</button>
+                <button class="scale-btn" data-scale="linear" id="btn-scale-linear">Linear Scale</button>
+              </div>
+            </div>
+            <div class="chart-body" id="chart-inference-time"></div>
+            <p class="chart-caption" id="caption-inference-time">
+              Separates one-time model loading time (<code>load_sec</code>) from total 666-document inference time (<code>total_inference_sec</code>) and per-document latency (<code>ms_per_doc</code>). CRF loads in 0.0148 s and runs inference in 23.1248 s (34.72 ms/doc), whereas GLiNER requires 16.8094 s to load and 1157.9776 s (1738.71 ms/doc) for inference.
+            </p>
+          </article>
+
+          <!-- Chart 5: TP, FP, FN Comparison -->
+          <article class="card chart-card chart-card-wide">
+            <div class="card-header">
+              <div>
+                <span class="chart-num">Chart 5</span>
+                <h3>True Positives (TP), False Positives (FP) &amp; False Negatives (FN) Comparison</h3>
+              </div>
+              <span class="badge-subtle">Exact Span Counts</span>
+            </div>
+            <div class="chart-body" id="chart-tp-fp-fn"></div>
+            <p class="chart-caption" id="caption-tp-fp-fn">
+              Displays exact span-level detection counts across 666 test documents. CRF achieves the highest True Positives (3,114) with the fewest False Positives (80) and False Negatives (119), minimizing both missed PII leaks (FN) and over-redaction (FP).
+            </p>
+          </article>
+        </section>
+
+        <!-- Detailed Benchmark Table -->
+        <section class="card table-card">
+          <div class="card-header">
+            <div>
+              <h3>Model Benchmark &amp; Latency Summary (666 Held-Out Test Documents)</h3>
+              <p class="table-sub">Model loading time (<code>load_sec</code>) is reported separately from inference time (<code>total_inference_sec</code>, <code>ms_per_doc</code>).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="model-summary-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Status</th>
+                  <th class="num">Docs</th>
+                  <th class="num">TP</th>
+                  <th class="num">FP</th>
+                  <th class="num">FN</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">Micro F1</th>
+                  <th class="num">Macro F1</th>
+                  <th class="num">Load Time (s)</th>
+                  <th class="num">Inference Time (s)</th>
+                  <th class="num">Latency (ms/doc)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Per-Entity Matrix Table -->
+        <section class="card table-card">
+          <div class="card-header">
+            <div>
+              <h3>Per-Entity F1 Comparison Across Active Models</h3>
+              <p class="table-sub">All percentages formatted to two decimal places from <code>outputs/per_entity_metrics.csv</code>.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="entity-matrix-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">NAME_STUDENT</th>
+                  <th class="num">EMAIL</th>
+                  <th class="num">PHONE_NUM</th>
+                  <th class="num">STREET_ADDRESS</th>
+                  <th class="num">URL_PERSONAL</th>
+                  <th class="num">USERNAME</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="sources-footer">
+          <strong>Source of Truth Files:</strong>
+          <code>outputs/model_comparison.csv</code> &middot;
+          <code>outputs/per_entity_metrics.csv</code> &middot;
+          <code>outputs/inference_benchmark.csv</code> &middot;
+          <code>outputs/model_comparison.json</code>
+        </footer>
+      </section>
+
+      <!-- TAB 2: LIVE PII REDACTION PLAYGROUND -->
+      <section id="view-playground" class="tab-view" hidden>
+        <section class="card playground-card">
+          <div class="card-header">
+            <div>
+              <h3>Live PII Detection &amp; Redaction Playground</h3>
+              <p class="table-sub">Test real-time PII detection and redaction using the backend API (<code>/api/redact</code> &amp; <code>/api/compare</code>).</p>
+            </div>
+            <button class="btn-secondary" id="btn-load-sample">Load Sample Text</button>
+          </div>
+          <div class="playground-controls">
+            <label class="field">
+              <span>Detector Model</span>
+              <select id="pg-model">
+                <option value="crf" selected>CRF (Best Model – 96.90% Micro F1)</option>
+                <option value="hybrid">Hybrid Ensemble</option>
+                <option value="regex">Regex</option>
+                <option value="spacy">spaCy NER</option>
+                <option value="gliner">GLiNER</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Redaction Mode</span>
+              <select id="pg-mode">
+                <option value="placeholder" selected>Placeholder ([NAME_STUDENT])</option>
+                <option value="mask">Mask (****)</option>
+                <option value="remove">Remove</option>
+              </select>
+            </label>
+            <div class="pg-actions">
+              <button class="btn-primary" id="btn-redact">Redact Text</button>
+              <button class="btn-secondary" id="btn-compare">Compare Models</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>Input Text</span>
+            <textarea id="pg-input" rows="4" placeholder="Enter text containing names, emails, phone numbers, addresses, URLs, or usernames..."></textarea>
+          </label>
+          <div class="pg-output-grid" id="pg-output" hidden>
+            <div class="pg-panel">
+              <h4>Redacted Output <span class="badge-subtle" id="pg-meta"></span></h4>
+              <pre class="pg-pre" id="pg-redacted-text"></pre>
+            </div>
+            <div class="pg-panel">
+              <h4>Detected PII Entities</h4>
+              <div id="pg-entities-list" class="entity-chips"></div>
+            </div>
+          </div>
+          <div id="pg-compare-output" class="pg-compare" hidden></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating tooltip for SVG charts -->
+  <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
